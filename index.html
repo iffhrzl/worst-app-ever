@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worst App Ever</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive; background: #ff2bd6; color: #111; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+  [hidden] { display: none !important; }
+  .marquee { background: #fff200; border-bottom: 4px dashed #f00; white-space: nowrap; overflow: hidden; padding: 6px 0; font-weight: bold; }
+  .marquee span { display: inline-block; padding-left: 100%; animation: slide 14s linear infinite; }
+  @keyframes slide { to { transform: translateX(-100%); } }
+  main { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; }
+  section { background: #00f5ff; border: 6px ridge #7b00ff; padding: 20px 16px; text-align: center; }
+  h1, h2 { line-height: 1.15; margin-bottom: 12px; }
+  h1 { font-size: 2.3rem; color: #e00; text-shadow: 3px 3px 0 #fff200; }
+  p { margin-bottom: 14px; }
+  button { font: inherit; cursor: pointer; touch-action: manipulation; }
+  .big { display: block; width: 100%; padding: 20px; font-size: 1.6rem; font-weight: bold; background: #39ff14; border: 5px outset #0a0; border-radius: 40px; animation: pulse .7s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.04); box-shadow: 0 0 24px #fff200; } }
+  .arena { position: relative; height: 170px; margin-top: 8px; }
+  #escape { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: none; border: 0; color: #4f8f95; font-size: .75rem; padding: 8px; text-decoration: underline; }
+  .msg { min-height: 1.5em; font-weight: bold; color: #b0005a; margin: 10px 0 0; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #fff; border: 3px dotted #f60; padding: 10px; margin-bottom: 10px; }
+  label.check input { width: 22px; height: 22px; flex: none; }
+  .plain { padding: 10px 22px; background: #ddd; border: 3px outset #999; }
+  .volume { font-size: 3.5rem; font-weight: bold; }
+  input[type=range] { width: 100%; height: 36px; accent-color: #e00; }
+  .popup { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 24px; z-index: 5; }
+  .popup div { position: relative; background: #fff200; border: 6px double #e00; padding: 28px 20px 20px; max-width: 320px; text-align: center; }
+  .popup .x { position: absolute; top: 2px; right: 4px; background: none; border: 0; font-size: .7rem; color: #998f00; padding: 8px; }
+  /* The ending is deliberately calm: the contrast is the point */
+  body.calm { background: #f6f5f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2421; }
+  body.calm .marquee { display: none; }
+  body.calm section { background: none; border: 0; padding: 0; text-align: left; }
+  .card { background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .card p { font-size: .92rem; margin-bottom: 6px; line-height: 1.5; }
+  .primary { width: 100%; padding: 14px; background: #1f4d3a; color: #fff; border: 0; border-radius: 10px; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .marquee span, .big { animation: none; } .marquee span { padding-left: 8px; } }
+</style>
+</head>
+<body>
+<div class="marquee" aria-hidden="true"><span>🔥 LIMITED OFFER!!! 99% OFF NOTHING 🔥 YOU ARE VISITOR #1,000,000 🎉 DOWNLOAD MORE RAM 🎉</span></div>
+<main>
+  <section id="start">
+    <h1>WORST APP EVER</h1>
+    <p>You have 1 (one) simple mission:</p>
+    <p><strong>UNSUBSCRIBE.</strong></p>
+    <p>How hard can it be?</p>
+    <button class="big" id="go">BEGIN SUFFERING</button>
+  </section>
+
+  <section id="s1" hidden>
+    <h2>Leaving so soon?? 🥺</h2>
+    <p>Think of all the emails you'll miss! All 47 per day!</p>
+    <button class="big" id="stay">✨ STAY FOREVER! ✨</button>
+    <div class="arena"><button id="escape">unsubscribe</button></div>
+    <p class="msg" id="m1" role="status"></p>
+  </section>
+
+  <section id="s2" hidden>
+    <h2>Email preferences 📧</h2>
+    <p>Get all three right to continue. Read carefully. Or don't.</p>
+    <label class="check"><input type="checkbox" data-want="false" checked><span>Untick to not stop receiving no emails.</span></label>
+    <label class="check"><input type="checkbox" data-want="true"><span>I do not disagree that I want to leave.</span></label>
+    <label class="check"><input type="checkbox" data-want="false" checked><span>Please keep not unsubscribing me.</span></label>
+    <button class="plain" id="save">Save??</button>
+    <p class="msg" id="m2" role="status"></p>
+  </section>
+
+  <section id="s3" hidden>
+    <h2>Security check 🔊</h2>
+    <p>To confirm you are human, set the volume to exactly <strong>37</strong>.</p>
+    <div class="volume" id="vol">80</div>
+    <input type="range" id="range" min="0" max="100" value="80" aria-label="Volume">
+    <p class="msg" id="m3" role="status"></p>
+    <button class="plain" id="confirm">Confirm</button>
+  </section>
+
+  <section id="end" hidden>
+    <h1 style="color:inherit;text-shadow:none;font-size:1.8rem">You're unsubscribed.</h1>
+    <p id="result"></p>
+    <div class="card">
+      <h3>1. The hidden, runaway button</h3>
+      <p><strong>The trick:</strong> the company's choice is huge and yours is tiny, faint and hard to hit.</p>
+      <p><strong>The fix:</strong> make both choices readable, stable and easy to tap (at least 44 × 44 px).</p>
+    </div>
+    <div class="card">
+      <h3>2. Double-negative checkboxes</h3>
+      <p><strong>The trick:</strong> confusing wording and pre-ticked boxes get consent you never meant to give.</p>
+      <p><strong>The fix:</strong> one plain, positive statement per box, unticked by default.</p>
+    </div>
+    <div class="card">
+      <h3>3. The impossible slider</h3>
+      <p><strong>The trick:</strong> a control that needs precision it can't give, used to make you quit.</p>
+      <p><strong>The fix:</strong> don't block the exit. For exact numbers, offer a text field or +/− buttons.</p>
+    </div>
+    <button class="primary" id="again">Suffer again</button>
+  </section>
+</main>
+
+<div class="popup" id="popup" role="dialog" aria-modal="true" aria-label="Special offer" hidden>
+  <div>
+    <button class="x" id="close">✕</button>
+    <h2>WAIT!!! 🎁</h2>
+    <p>Have 10% off our FREE plan!</p>
+    <button class="big" id="claim">CLAIM NOTHING</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let startedAt = 0, dodges = 0, fails = 0;
+
+function show(id) {
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
+  document.body.classList.toggle('calm', id === 'end');
+  scrollTo(0, 0);
+}
+
+$('go').onclick = () => { startedAt = Date.now(); show('s1'); };
+
+// Screen 1: the button dodges 4 times, then gives up
+const escape = $('escape');
+const spots = [[18, 20], [80, 75], [22, 115], [70, 8]];
+const taunts = ['Oops! Missed.', 'So close!', 'Are you sure you have fingers?', 'Ugh, FINE. Tap it.'];
+function dodge() {
+  if (dodges >= spots.length) return false;
+  escape.style.left = spots[dodges][0] + '%';
+  escape.style.bottom = spots[dodges][1] + 'px';
+  $('m1').textContent = taunts[dodges++];
+  return true;
+}
+let lastDodge = 0;
+escape.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && dodge()) lastDodge = Date.now(); });
+escape.onclick = () => {
+  if (Date.now() - lastDodge < 300) return;
+  if (!dodge()) { show('s2'); $('popup').hidden = false; }
+};
+$('stay').onclick = () => $('m1').textContent = 'Yay! You are now subscribed TWICE. 🎉';
+$('close').onclick = () => $('popup').hidden = true;
+$('claim').onclick = () => { $('popup').hidden = true; $('m2').textContent = 'Congrats, you saved RM0.00!'; };
+
+// Screen 2: one box re-ticks itself, but only twice so it stays winnable
+const boxes = [...document.querySelectorAll('.check input')];
+let reticks = 0;
+boxes[0].addEventListener('change', () => {
+  if (!boxes[0].checked && reticks < 2) {
+    reticks++;
+    setTimeout(() => { boxes[0].checked = true; $('m2').textContent = 'Hmm? That box was always ticked. 👀'; }, 900);
+  }
+});
+$('save').onclick = () => {
+  if (boxes.every(b => String(b.checked) === b.dataset.want)) return show('s3');
+  fails++;
+  const hints = ['WRONG. Try reading it upside down.', 'Still wrong. Hint: the middle one wants a tick.', 'Fine: only the middle box should be ticked.'];
+  $('m2').textContent = hints[Math.min(fails, hints.length) - 1];
+};
+
+// Screen 3: the slider slips after you let go; it stops slipping after 3 tries
+const range = $('range');
+let slips = 0;
+range.oninput = () => $('vol').textContent = range.value;
+range.onchange = () => {
+  if (slips < 3) {
+    range.value = +range.value + [11, -7, 2][slips++];
+    $('vol').textContent = range.value;
+    $('m3').textContent = ['Whoops, slippery!', 'Butterfingers.', 'Okay, we will stop. Promise.'][slips - 1];
+  }
+};
+$('confirm').onclick = () => {
+  const off = Math.abs(range.value - 37);
+  // within 1 counts: exact-pixel dragging on a phone is too cruel
+  if (off > 1) return $('m3').textContent = `That is ${range.value}. We said 37.`;
+  const secs = Math.round((Date.now() - startedAt) / 1000);
+  $('result').textContent = `It took you ${secs} seconds to do what should take one tap. Here's what was working against you:`;
+  show('end');
+};
+
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>

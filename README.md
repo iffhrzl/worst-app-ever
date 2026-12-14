@@ -1,0 +1,14 @@
+# Worst App Ever
+
+A tiny game where your only mission is to unsubscribe. Every screen is a bad UX pattern, and the ending explains each one and how to fix it.
+
+## Run it
+
+Open `index.html` in a browser. There is nothing to install.
+
+## Screens
+
+1. The hidden, runaway button (plus a surprise pop-up)
+2. Double-negative checkboxes
+3. The impossible volume slider
+4. The calm ending that reveals the tricks
