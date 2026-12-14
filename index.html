@@ -74,7 +74,8 @@
   .card p { margin-bottom: 6px; }
 
   #back { background: none; border: 0; padding: 6px 8px 6px 0; font-size: .85rem; font-weight: 600; color: var(--ink); }
-  footer { display: flex; justify-content: center; align-items: center; gap: clamp(7px, 2.4vw, 14px); white-space: nowrap; padding: 8px 8px 14px; color: #fff; font-size: clamp(10px, 2.8vw, 13px); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 12px; padding: 8px 16px 14px; white-space: nowrap; color: #fff; font-size: clamp(10px, 2.7vw, 13px); }
+  footer nav { display: flex; gap: clamp(7px, 2.2vw, 14px); margin-left: auto; }
   footer a { color: #fff; font-weight: 600; text-underline-offset: 3px; padding: 6px 0; }
   .popup #field { position: relative; height: 170px; width: 240px; max-width: 100%; margin: 0 auto; padding: 0; background: var(--soft); border: 0; border-radius: 12px; animation: none; }
   #onde { position: absolute; left: 96px; top: 60px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 5%, transparent 6%), radial-gradient(circle at 68% 55%, #fff 0 5%, transparent 6%), radial-gradient(circle at 42% 72%, #fff 0 4%, transparent 5%), #6fae3b; transition: left .25s, top .25s; }
@@ -205,10 +206,12 @@
 
 <footer>
   <span>2026 Project by <a href="https://iffahrezali.framer.website" target="_blank" rel="noopener">Iffah Rezali</a></span>
-  <a href="https://github.com/iffhrzl" target="_blank" rel="noopener">GitHub</a>
-  <a href="https://linkedin.com/in/iffahrezali" target="_blank" rel="noopener">LinkedIn</a>
-  <a href="https://behance.net/iffahrezali" target="_blank" rel="noopener">Behance</a>
-  <a href="mailto:iffahrezali841@gmail.com">Email</a>
+  <nav>
+    <a href="https://github.com/iffhrzl" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/iffahrezali" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://behance.net/iffahrezali" target="_blank" rel="noopener">Behance</a>
+    <a href="mailto:iffahrezali841@gmail.com">Email</a>
+  </nav>
 </footer>
 
 <div class="popup" id="backGame" role="dialog" aria-modal="true" aria-label="Back challenge" hidden>
