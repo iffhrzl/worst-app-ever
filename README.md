@@ -11,4 +11,8 @@ Open `index.html` in a browser. There is nothing to install.
 1. The hidden, runaway button (plus a surprise pop-up)
 2. Double-negative checkboxes
 3. The impossible volume slider
-4. The calm ending that reveals the tricks
+4. The cookie maze
+5. Password rules that keep growing
+6. "Cancel your cancellation?"
+
+Then a calm ending reveals the tricks.

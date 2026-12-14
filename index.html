@@ -30,6 +30,12 @@
   .popup { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 24px; z-index: 5; }
   .popup div { position: relative; background: #fff200; border: 6px double #e00; padding: 28px 20px 20px; max-width: 320px; text-align: center; }
   .popup .x { position: absolute; top: 2px; right: 4px; background: none; border: 0; font-size: .7rem; color: #998f00; padding: 8px; }
+  .tiny { background: none; border: 0; color: #4f8f95; font-size: .75rem; text-decoration: underline; padding: 14px; margin-top: 8px; }
+  .field { width: 100%; font: inherit; font-size: 1.2rem; padding: 12px; border: 4px inset #999; }
+  #rules { list-style: none; padding: 0; margin: 12px 0; text-align: left; }
+  #rules li { background: #fff; padding: 8px 10px; margin-bottom: 6px; border: 3px dotted #f60; }
+  .pair { display: flex; gap: 10px; }
+  .pair button { flex: 1; min-height: 56px; }
   /* The ending is deliberately calm: the contrast is the point */
   body.calm { background: #f6f5f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2421; }
   body.calm .marquee { display: none; }
@@ -79,6 +85,38 @@
     <button class="plain" id="confirm">Confirm</button>
   </section>
 
+  <section id="s4" hidden>
+    <h2>We value your privacy 🍪</h2>
+    <p>(We value it at about RM2.)</p>
+    <button class="big" id="acceptAll">ACCEPT ALL COOKIES</button>
+    <button class="tiny" id="manage">manage</button>
+    <div id="cookies" hidden>
+      <label class="check"><input type="checkbox" checked disabled><span>Essential crumbs (cannot be swept)</span></label>
+      <label class="check"><input type="checkbox" class="ck" checked><span>Cookies</span></label>
+      <label class="check"><input type="checkbox" class="ck" checked><span>More cookies</span></label>
+      <label class="check"><input type="checkbox" class="ck" checked><span>Cookies that watch you sleep</span></label>
+      <label class="check"><input type="checkbox" class="ck" checked><span>Our 847 closest partners</span></label>
+      <button class="plain" id="saveCookies">save (boring)</button>
+    </div>
+    <p class="msg" id="m4" role="status"></p>
+  </section>
+
+  <section id="s5" hidden>
+    <h2>Set a password to leave 🔐</h2>
+    <p>Yes, you need a new password to unsubscribe.</p>
+    <input type="text" id="pw" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New password" placeholder="type here">
+    <ul id="rules" aria-live="polite"></ul>
+    <button class="plain" id="setPw">Set password</button>
+    <p class="msg" id="m5" role="status"></p>
+  </section>
+
+  <section id="s6" hidden>
+    <h2>Last step, promise 🤞</h2>
+    <p id="question"></p>
+    <div class="pair"><button class="plain" id="a"></button><button class="plain" id="b"></button></div>
+    <p class="msg" id="m6" role="status"></p>
+  </section>
+
   <section id="end" hidden>
     <h1 style="color:inherit;text-shadow:none;font-size:1.8rem">You're unsubscribed.</h1>
     <p id="result"></p>
@@ -96,6 +134,21 @@
       <h3>3. The impossible slider</h3>
       <p><strong>The trick:</strong> a control that needs precision it can't give, used to make you quit.</p>
       <p><strong>The fix:</strong> don't block the exit. For exact numbers, offer a text field or +/− buttons.</p>
+    </div>
+    <div class="card">
+      <h3>4. The cookie maze</h3>
+      <p><strong>The trick:</strong> accepting takes one tap, refusing is hidden and takes many.</p>
+      <p><strong>The fix:</strong> show "Reject all" next to "Accept all", with equal weight.</p>
+    </div>
+    <div class="card">
+      <h3>5. The never-ending password rules</h3>
+      <p><strong>The trick:</strong> rules appear one at a time, so you can't get it right the first time.</p>
+      <p><strong>The fix:</strong> show every rule up front, and don't ask for a password to leave.</p>
+    </div>
+    <div class="card">
+      <h3>6. "Cancel your cancellation?"</h3>
+      <p><strong>The trick:</strong> unclear button labels, with the safe answer changing sides, make you undo your own choice.</p>
+      <p><strong>The fix:</strong> label buttons with the action ("Unsubscribe", "Stay") and keep them in place.</p>
     </div>
     <button class="primary" id="again">Suffer again</button>
   </section>
@@ -144,7 +197,7 @@ $('close').onclick = () => $('popup').hidden = true;
 $('claim').onclick = () => { $('popup').hidden = true; $('m2').textContent = 'Congrats, you saved RM0.00!'; };
 
 // Screen 2: one box re-ticks itself, but only twice so it stays winnable
-const boxes = [...document.querySelectorAll('.check input')];
+const boxes = [...document.querySelectorAll('#s2 input')];
 let reticks = 0;
 boxes[0].addEventListener('change', () => {
   if (!boxes[0].checked && reticks < 2) {
@@ -174,10 +227,67 @@ $('confirm').onclick = () => {
   const off = Math.abs(range.value - 37);
   // within 1 counts: exact-pixel dragging on a phone is too cruel
   if (off > 1) return $('m3').textContent = `That is ${range.value}. We said 37.`;
+  show('s4');
+};
+
+// Screen 4: refusing cookies is hidden behind a tiny link
+$('acceptAll').onclick = () => $('m4').textContent = 'Yum! But you are still here. 🍪';
+$('manage').onclick = () => { $('cookies').hidden = false; $('manage').hidden = true; };
+const cookies = [...document.querySelectorAll('.ck')];
+let crumbed = false;
+cookies[3].addEventListener('change', () => {
+  if (!cookies[3].checked && !cookies[0].checked && !crumbed) {
+    crumbed = true; cookies[0].checked = true;
+    $('m4').textContent = 'Our partners brought your first cookie back. 🥰';
+  }
+});
+$('saveCookies').onclick = () => {
+  if (cookies.some(c => c.checked)) return $('m4').textContent = 'Saved! (You still accepted some.)';
+  show('s5'); drawRules();
+};
+
+// Screen 5: one new rule appears each time the earlier ones pass
+const rules = [
+  ['At least 8 characters', v => v.length >= 8],
+  ['Include a number', v => /\d/.test(v)],
+  ['Name a kuih: lapis, onde or ketayap', v => /lapis|onde|ketayap/i.test(v)],
+  ['End with "sorry", because you are leaving', v => /sorry$/i.test(v)]
+];
+let unlocked = 1;
+function drawRules() {
+  const v = $('pw').value;
+  while (unlocked < rules.length && rules.slice(0, unlocked).every(r => r[1](v))) unlocked++;
+  $('rules').innerHTML = rules.slice(0, unlocked).map(r => `<li>${r[1](v) ? '✅' : '❌'} ${r[0]}</li>`).join('');
+}
+$('pw').oninput = drawRules;
+$('setPw').onclick = () => {
+  drawRules();
+  if (!rules.every(r => r[1]($('pw').value))) return $('m5').textContent = 'Not good enough. Like our app.';
+  show('s6'); ask();
+};
+
+// Screen 6: confusing questions, and the buttons swap sides
+const questions = [
+  ['Are you sure you want to cancel?', 'Cancel', 'Continue', 1],
+  ['Cancel your cancellation?', 'No', 'Yes', 0],
+  ['Do you not want to stay?', 'Yes, I do not', 'No, I do not not', 0]
+];
+let q = 0;
+function ask() {
+  const [text, first, second] = questions[q];
+  $('question').textContent = text;
+  $('a').textContent = first; $('b').textContent = second;
+}
+function answer(i) {
+  if (i !== questions[q][3]) return $('m6').textContent = 'Oops, you almost stayed! Try again.';
+  $('m6').textContent = '';
+  if (++q < questions.length) return ask();
   const secs = Math.round((Date.now() - startedAt) / 1000);
   $('result').textContent = `It took you ${secs} seconds to do what should take one tap. Here's what was working against you:`;
   show('end');
-};
+}
+$('a').onclick = () => answer(0);
+$('b').onclick = () => answer(1);
 
 $('again').onclick = () => location.reload();
 </script>
