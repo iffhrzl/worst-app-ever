@@ -38,6 +38,14 @@
   .toast span { flex: 1; font-size: .9rem; }
   .toast b { display: block; font-size: .95rem; }
   .toast small { color: var(--muted); align-self: flex-start; }
+  .toast em { display: block; margin-top: 6px; font-style: normal; font-weight: 700; color: var(--bg); }
+  #go { cursor: pointer; animation: nudge 2.4s ease-in-out infinite; }
+  #go:hover { background: #fff6f9; }
+  #go:active { animation: none; transform: scale(.97); }
+  @keyframes nudge { 0%, 70%, 100% { transform: none; } 76% { transform: translateY(-7px); } 82% { transform: none; } 88% { transform: translateY(-3px); } }
+  .others { margin-top: 10px; }
+  .quiet { background: rgba(255,255,255,.55); box-shadow: none; margin-bottom: 8px; padding: 10px 14px; cursor: default; user-select: none; }
+  .quiet i { width: 34px; height: 34px; margin: 0 5px; font-size: 1.1rem; background: rgba(255,255,255,.7); }
   #start .hint { margin: 18px 0 0; font-size: .9rem; }
 
   .big { display: block; width: 100%; min-height: 56px; padding: 14px; font-weight: 700; font-size: 1.05rem; color: #fff; background: var(--ink); border: 0; border-radius: 10px; }
@@ -78,9 +86,14 @@
     <h1>Worst<br>App<br>Ever</h1>
     <button class="toast" id="go">
       <i aria-hidden="true">🥺</i>
-      <span><b>We miss you already</b>Tap to unsubscribe. It's so easy.*</span>
+      <span><b>We miss you already</b>Unsubscribing is so easy.*<em>Tap to open ›</em></span>
       <small>now</small>
     </button>
+    <div class="others" aria-hidden="true">
+      <div class="toast quiet"><i>📧</i><span><b>47 new emails</b>All from us. You're welcome.</span><small>2m</small></div>
+      <div class="toast quiet"><i>🍡</i><span><b>Your onde-onde is nearby</b>The rider is also sad you're leaving.</span><small>9m</small></div>
+      <div class="toast quiet"><i>🔋</i><span><b>Battery at 1%</b>Good luck.</span><small>1h</small></div>
+    </div>
     <p class="hint">*It is not easy.</p>
   </section>
 
