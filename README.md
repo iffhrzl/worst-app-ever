@@ -15,4 +15,4 @@ Open `index.html` in a browser. There is nothing to install.
 5. Password rules that keep growing
 6. "Cancel your cancellation?"
 
-Then a calm ending reveals the tricks.
+Then an ending screen reveals the tricks.

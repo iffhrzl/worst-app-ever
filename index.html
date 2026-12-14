@@ -11,7 +11,7 @@
   .marquee { background: #fff200; border-bottom: 4px dashed #f00; white-space: nowrap; overflow: hidden; padding: 6px 0; font-weight: bold; }
   .marquee span { display: inline-block; padding-left: 100%; animation: slide 14s linear infinite; }
   @keyframes slide { to { transform: translateX(-100%); } }
-  main { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; }
+  main { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; justify-content: center; }
   section { background: #00f5ff; border: 6px ridge #7b00ff; padding: 20px 16px; text-align: center; }
   h1, h2 { line-height: 1.15; margin-bottom: 12px; }
   h1 { font-size: 2.3rem; color: #e00; text-shadow: 3px 3px 0 #fff200; }
@@ -36,14 +36,9 @@
   #rules li { background: #fff; padding: 8px 10px; margin-bottom: 6px; border: 3px dotted #f60; }
   .pair { display: flex; gap: 10px; }
   .pair button { flex: 1; min-height: 56px; }
-  /* The ending is deliberately calm: the contrast is the point */
-  body.calm { background: #f6f5f2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2421; }
-  body.calm .marquee { display: none; }
-  body.calm section { background: none; border: 0; padding: 0; text-align: left; }
-  .card { background: #fff; border: 1px solid #e3e1da; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-  .card h3 { font-size: 1rem; margin-bottom: 6px; }
-  .card p { font-size: .92rem; margin-bottom: 6px; line-height: 1.5; }
-  .primary { width: 100%; padding: 14px; background: #1f4d3a; color: #fff; border: 0; border-radius: 10px; font-weight: 600; }
+  .card { background: #fff; border: 3px dotted #f60; padding: 12px; margin-bottom: 12px; text-align: left; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 6px; color: #b0005a; }
+  .card p { margin-bottom: 6px; }
   @media (prefers-reduced-motion: reduce) { .marquee span, .big { animation: none; } .marquee span { padding-left: 8px; } }
 </style>
 </head>
@@ -118,7 +113,7 @@
   </section>
 
   <section id="end" hidden>
-    <h1 style="color:inherit;text-shadow:none;font-size:1.8rem">You're unsubscribed.</h1>
+    <h1>You're unsubscribed. 🎉</h1>
     <p id="result"></p>
     <div class="card">
       <h3>1. The hidden, runaway button</h3>
@@ -150,7 +145,7 @@
       <p><strong>The trick:</strong> unclear button labels, with the safe answer changing sides, make you undo your own choice.</p>
       <p><strong>The fix:</strong> label buttons with the action ("Unsubscribe", "Stay") and keep them in place.</p>
     </div>
-    <button class="primary" id="again">Suffer again</button>
+    <button class="big" id="again">SUFFER AGAIN</button>
   </section>
 </main>
 
@@ -169,7 +164,6 @@ let startedAt = 0, dodges = 0, fails = 0;
 
 function show(id) {
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
-  document.body.classList.toggle('calm', id === 'end');
   scrollTo(0, 0);
 }
 
