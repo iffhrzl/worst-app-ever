@@ -5,74 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worst App Ever</title>
 <style>
+  @font-face { font-family: "Bagel"; src: url("fonts/bagel-fat-one.woff2") format("woff2"); font-display: swap; }
+  :root { --bg: #d91e63; --ink: #1d1420; --muted: #6f6572; --line: #ddd7df; --soft: #f6f3f7; }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive; background: #ff2bd6; color: #111; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; background: var(--bg); color: var(--ink); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
   [hidden] { display: none !important; }
-  .marquee { background: #fff200; border-bottom: 4px dashed #f00; white-space: nowrap; overflow: hidden; padding: 6px 0; font-weight: bold; }
-  .marquee span { display: inline-block; padding-left: 100%; animation: slide 14s linear infinite; }
-  @keyframes slide { to { transform: translateX(-100%); } }
-  main { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; justify-content: center; }
-  section { background: #00f5ff; border: 6px ridge #7b00ff; padding: 20px 16px; text-align: center; }
-  h1, h2 { line-height: 1.15; margin-bottom: 12px; }
-  h1 { font-size: 2.3rem; color: #e00; text-shadow: 3px 3px 0 #fff200; }
+  main { flex: 1; width: 100%; max-width: 420px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center; }
+  section, #hud { background: #fff; }
+  section { padding: 24px 20px; border-radius: 0 0 14px 14px; box-shadow: 0 18px 40px rgba(60,0,25,.28); text-align: center; animation: enter .25s ease-out; }
+  #hud + section, #hud ~ section { clip-path: inset(0 -60px -60px -60px); }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+  #hud { border-radius: 14px 14px 0 0; padding: 16px 20px 0; font-size: .78rem; color: var(--muted); }
+  #hud div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; background: var(--soft); }
+  progress::-webkit-progress-bar { background: var(--soft); }
+  progress::-webkit-progress-value { background: var(--bg); }
+  progress::-moz-progress-bar { background: var(--bg); }
+  h1, h2 { font-family: "Bagel", "Arial Black", sans-serif; font-weight: 400; line-height: 1.05; margin-bottom: 10px; }
+  h2 { font-size: 1.7rem; }
   p { margin-bottom: 14px; }
-  button { font: inherit; cursor: pointer; touch-action: manipulation; }
-  .big { display: block; width: 100%; padding: 20px; font-size: 1.6rem; font-weight: bold; background: #39ff14; border: 5px outset #0a0; border-radius: 40px; animation: pulse .7s infinite alternate; }
-  @keyframes pulse { to { transform: scale(1.04); box-shadow: 0 0 24px #fff200; } }
+  button, input { font: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #1d6bff; outline-offset: 2px; }
+
+  /* Start and ending sit straight on the colour */
+  #start, #end { background: none; box-shadow: none; padding: 0; color: #fff; }
+  #start h1 { font-size: clamp(4rem, 22vw, 6.5rem); line-height: .9; margin-bottom: 28px; }
+  .toast { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; background: #fff; color: var(--ink); border: 0; border-radius: 16px; padding: 14px; box-shadow: 0 18px 40px rgba(60,0,25,.28); }
+  .toast i { flex: none; width: 44px; height: 44px; border-radius: 11px; background: var(--ink); display: grid; place-items: center; font-style: normal; font-size: 1.4rem; }
+  .toast span { flex: 1; font-size: .9rem; }
+  .toast b { display: block; font-size: .95rem; }
+  .toast small { color: var(--muted); align-self: flex-start; }
+  #start .hint { margin: 18px 0 0; font-size: .9rem; }
+
+  .big { display: block; width: 100%; min-height: 56px; padding: 14px; font-weight: 700; font-size: 1.05rem; color: #fff; background: var(--ink); border: 0; border-radius: 10px; }
+  .big:active, .plain:active { transform: scale(.98); }
+  .plain { min-height: 46px; padding: 10px 24px; font-weight: 600; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; }
+  .plain:hover { background: var(--soft); }
+  .tiny { background: none; border: 0; color: #aaa3ad; font-size: .75rem; text-decoration: underline; padding: 14px; margin-top: 8px; }
   .arena { position: relative; height: 170px; margin-top: 8px; }
-  #escape { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: none; border: 0; color: #4f8f95; font-size: .75rem; padding: 8px; text-decoration: underline; }
-  .msg { min-height: 1.5em; font-weight: bold; color: #b0005a; margin: 10px 0 0; }
-  label.check { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: #fff; border: 3px dotted #f60; padding: 10px; margin-bottom: 10px; }
-  label.check input { width: 22px; height: 22px; flex: none; }
-  .plain { padding: 10px 22px; background: #ddd; border: 3px outset #999; }
-  .volume { font-size: 3.5rem; font-weight: bold; }
-  input[type=range] { width: 100%; height: 36px; accent-color: #e00; }
-  .popup { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 24px; z-index: 5; }
-  .popup div { position: relative; background: #fff200; border: 6px double #e00; padding: 28px 20px 20px; max-width: 320px; text-align: center; }
-  .popup .x { position: absolute; top: 2px; right: 4px; background: none; border: 0; font-size: .7rem; color: #998f00; padding: 8px; }
-  .tiny { background: none; border: 0; color: #4f8f95; font-size: .75rem; text-decoration: underline; padding: 14px; margin-top: 8px; }
-  .field { width: 100%; font: inherit; font-size: 1.2rem; padding: 12px; border: 4px inset #999; }
-  #rules { list-style: none; padding: 0; margin: 12px 0; text-align: left; }
-  #rules li { background: #fff; padding: 8px 10px; margin-bottom: 6px; border: 3px dotted #f60; }
+  #escape { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: none; border: 0; color: #aaa3ad; font-size: .75rem; padding: 8px; text-decoration: underline; transition: left .15s, bottom .15s; }
+  .msg { min-height: 1.5em; font-size: .9rem; font-weight: 600; color: var(--bg); margin: 12px 0 0; }
+  label.check { display: flex; gap: 12px; align-items: center; text-align: left; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; font-size: .93rem; }
+  label.check input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); }
+  #s4 .big { margin-bottom: 4px; }
+  #cookies { margin-top: 8px; }
+  .volume { font-family: "Bagel", "Arial Black", sans-serif; font-size: 4.5rem; line-height: 1; margin-bottom: 8px; }
+  input[type=range] { width: 100%; height: 36px; accent-color: var(--bg); }
+  .field { width: 100%; font-size: 1.1rem; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: 10px; }
+  #rules { list-style: none; padding: 0; margin: 12px 0; text-align: left; font-size: .9rem; }
+  #rules li { background: var(--soft); border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; }
   .pair { display: flex; gap: 10px; }
   .pair button { flex: 1; min-height: 56px; }
-  .card { background: #fff; border: 3px dotted #f60; padding: 12px; margin-bottom: 12px; text-align: left; }
-  .card h3 { font-size: 1.05rem; margin-bottom: 6px; color: #b0005a; }
+
+  #end h1 { font-size: 2.6rem; }
+  .card { background: #fff; color: var(--ink); border-radius: 12px; padding: 16px; margin-bottom: 10px; text-align: left; font-size: .9rem; }
+  .card h3 { font-size: 1rem; margin-bottom: 8px; }
   .card p { margin-bottom: 6px; }
-  @media (prefers-reduced-motion: reduce) { .marquee span, .big { animation: none; } .marquee span { padding-left: 8px; } }
+
+  .popup { position: fixed; inset: 0; background: rgba(29,20,32,.6); display: grid; place-items: center; padding: 24px; z-index: 5; }
+  .popup div { position: relative; background: #fff; border-radius: 16px; padding: 32px 22px 22px; max-width: 320px; text-align: center; animation: enter .25s ease-out; }
+  #hud + section, #hud ~ section { clip-path: inset(0 -60px -60px -60px); }
+  .popup .x { position: absolute; top: 4px; right: 6px; background: none; border: 0; font-size: .7rem; color: #c4bec7; padding: 10px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="marquee" aria-hidden="true"><span>🔥 LIMITED OFFER!!! 99% OFF NOTHING 🔥 YOU ARE VISITOR #1,000,000 🎉 DOWNLOAD MORE RAM 🎉</span></div>
 <main>
   <section id="start">
-    <h1>WORST APP EVER</h1>
-    <p>You have 1 (one) simple mission:</p>
-    <p><strong>UNSUBSCRIBE.</strong></p>
-    <p>How hard can it be?</p>
-    <button class="big" id="go">BEGIN SUFFERING</button>
+    <h1>Worst<br>App<br>Ever</h1>
+    <button class="toast" id="go">
+      <i aria-hidden="true">🥺</i>
+      <span><b>We miss you already</b>Tap to unsubscribe. It's so easy.*</span>
+      <small>now</small>
+    </button>
+    <p class="hint">*It is not easy.</p>
   </section>
 
+  <div id="hud" hidden>
+    <div><span>Cancelling your subscription</span><span id="step"></span></div>
+    <progress id="bar" max="6" value="0" aria-label="Progress"></progress>
+  </div>
+
   <section id="s1" hidden>
-    <h2>Leaving so soon?? 🥺</h2>
+    <h2>Leaving so soon?</h2>
     <p>Think of all the emails you'll miss! All 47 per day!</p>
-    <button class="big" id="stay">✨ STAY FOREVER! ✨</button>
+    <button class="big" id="stay">Stay forever</button>
     <div class="arena"><button id="escape">unsubscribe</button></div>
     <p class="msg" id="m1" role="status"></p>
   </section>
 
   <section id="s2" hidden>
-    <h2>Email preferences 📧</h2>
+    <h2>Email preferences</h2>
     <p>Get all three right to continue. Read carefully. Or don't.</p>
     <label class="check"><input type="checkbox" data-want="false" checked><span>Untick to not stop receiving no emails.</span></label>
     <label class="check"><input type="checkbox" data-want="true"><span>I do not disagree that I want to leave.</span></label>
     <label class="check"><input type="checkbox" data-want="false" checked><span>Please keep not unsubscribing me.</span></label>
-    <button class="plain" id="save">Save??</button>
+    <button class="plain" id="save">Save preferences</button>
     <p class="msg" id="m2" role="status"></p>
   </section>
 
   <section id="s3" hidden>
-    <h2>Security check 🔊</h2>
+    <h2>Security check</h2>
     <p>To confirm you are human, set the volume to exactly <strong>37</strong>.</p>
     <div class="volume" id="vol">80</div>
     <input type="range" id="range" min="0" max="100" value="80" aria-label="Volume">
@@ -81,9 +115,9 @@
   </section>
 
   <section id="s4" hidden>
-    <h2>We value your privacy 🍪</h2>
+    <h2>We value your privacy</h2>
     <p>(We value it at about RM2.)</p>
-    <button class="big" id="acceptAll">ACCEPT ALL COOKIES</button>
+    <button class="big" id="acceptAll">Accept all cookies</button>
     <button class="tiny" id="manage">manage</button>
     <div id="cookies" hidden>
       <label class="check"><input type="checkbox" checked disabled><span>Essential crumbs (cannot be swept)</span></label>
@@ -97,7 +131,7 @@
   </section>
 
   <section id="s5" hidden>
-    <h2>Set a password to leave 🔐</h2>
+    <h2>Set a password to leave</h2>
     <p>Yes, you need a new password to unsubscribe.</p>
     <input type="text" id="pw" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New password" placeholder="type here">
     <ul id="rules" aria-live="polite"></ul>
@@ -106,14 +140,14 @@
   </section>
 
   <section id="s6" hidden>
-    <h2>Last step, promise 🤞</h2>
+    <h2>Last step, promise</h2>
     <p id="question"></p>
     <div class="pair"><button class="plain" id="a"></button><button class="plain" id="b"></button></div>
     <p class="msg" id="m6" role="status"></p>
   </section>
 
   <section id="end" hidden>
-    <h1>You're unsubscribed. 🎉</h1>
+    <h1>You're unsubscribed.</h1>
     <p id="result"></p>
     <div class="card">
       <h3>1. The hidden, runaway button</h3>
@@ -145,16 +179,16 @@
       <p><strong>The trick:</strong> unclear button labels, with the safe answer changing sides, make you undo your own choice.</p>
       <p><strong>The fix:</strong> label buttons with the action ("Unsubscribe", "Stay") and keep them in place.</p>
     </div>
-    <button class="big" id="again">SUFFER AGAIN</button>
+    <button class="big" id="again">Suffer again</button>
   </section>
 </main>
 
 <div class="popup" id="popup" role="dialog" aria-modal="true" aria-label="Special offer" hidden>
   <div>
     <button class="x" id="close">✕</button>
-    <h2>WAIT!!! 🎁</h2>
+    <h2>Wait!</h2>
     <p>Have 10% off our FREE plan!</p>
-    <button class="big" id="claim">CLAIM NOTHING</button>
+    <button class="big" id="claim">Claim nothing</button>
   </div>
 </div>
 
@@ -164,6 +198,10 @@ let startedAt = 0, dodges = 0, fails = 0;
 
 function show(id) {
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
+  const n = /^s[1-6]$/.test(id) ? +id[1] : 0;
+  $('hud').hidden = !n;
+  $('step').textContent = `Step ${n} of 6`;
+  $('bar').value = n - 1;
   scrollTo(0, 0);
 }
 
