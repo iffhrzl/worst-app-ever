@@ -18,7 +18,7 @@
   #hud + section, #hud ~ section { clip-path: inset(0 -60px -60px -60px); }
   @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
   #hud { border-radius: 14px 14px 0 0; padding: 16px 20px 0; font-size: .78rem; color: var(--muted); }
-  #hud div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  #hud div { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; background: var(--soft); }
   progress::-webkit-progress-bar { background: var(--soft); }
   progress::-webkit-progress-value { background: var(--bg); }
@@ -73,8 +73,13 @@
   .card h3 { font-size: 1rem; margin-bottom: 8px; }
   .card p { margin-bottom: 6px; }
 
+  #back { background: none; border: 0; padding: 6px 8px 6px 0; font-size: .85rem; font-weight: 600; color: var(--ink); }
+  footer { display: flex; justify-content: center; align-items: center; gap: clamp(7px, 2.4vw, 14px); white-space: nowrap; padding: 8px 8px 14px; color: #fff; font-size: clamp(10px, 2.8vw, 13px); }
+  footer a { color: #fff; font-weight: 600; text-underline-offset: 3px; padding: 6px 0; }
+  .popup #field { position: relative; height: 170px; width: 240px; max-width: 100%; margin: 0 auto; padding: 0; background: var(--soft); border: 0; border-radius: 12px; animation: none; }
+  #onde { position: absolute; left: 96px; top: 60px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 5%, transparent 6%), radial-gradient(circle at 68% 55%, #fff 0 5%, transparent 6%), radial-gradient(circle at 42% 72%, #fff 0 4%, transparent 5%), #6fae3b; transition: left .25s, top .25s; }
   .popup { position: fixed; inset: 0; background: rgba(29,20,32,.6); display: grid; place-items: center; padding: 24px; z-index: 5; }
-  .popup div { position: relative; background: #fff; border-radius: 16px; padding: 32px 22px 22px; max-width: 320px; text-align: center; animation: enter .25s ease-out; }
+  .popup > div { position: relative; background: #fff; border-radius: 16px; padding: 32px 22px 22px; max-width: 320px; text-align: center; animation: enter .25s ease-out; }
   #hud + section, #hud ~ section { clip-path: inset(0 -60px -60px -60px); }
   .popup .x { position: absolute; top: 4px; right: 6px; background: none; border: 0; font-size: .7rem; color: #c4bec7; padding: 10px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -98,7 +103,7 @@
   </section>
 
   <div id="hud" hidden>
-    <div><span>Cancelling your subscription</span><span id="step"></span></div>
+    <div><button id="back" type="button">&larr; Back</button><span id="step"></span></div>
     <progress id="bar" max="6" value="0" aria-label="Progress"></progress>
   </div>
 
@@ -198,6 +203,24 @@
   </section>
 </main>
 
+<footer>
+  <span>2026 Project by <a href="https://iffahrezali.framer.website" target="_blank" rel="noopener">Iffah Rezali</a></span>
+  <a href="https://github.com/iffhrzl" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://linkedin.com/in/iffahrezali" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="https://behance.net/iffahrezali" target="_blank" rel="noopener">Behance</a>
+  <a href="mailto:iffahrezali841@gmail.com">Email</a>
+</footer>
+
+<div class="popup" id="backGame" role="dialog" aria-modal="true" aria-label="Back challenge" hidden>
+  <div>
+    <h2>Going back?</h2>
+    <p>Catch the onde-onde 3 times first.</p>
+    <div id="field"><button id="onde" type="button" aria-label="Onde-onde"></button></div>
+    <p class="msg" id="count" role="status"></p>
+    <button class="tiny" id="nevermind" type="button">never mind</button>
+  </div>
+</div>
+
 <div class="popup" id="popup" role="dialog" aria-modal="true" aria-label="Special offer" hidden>
   <div>
     <button class="x" id="close">✕</button>
@@ -214,6 +237,8 @@ let startedAt = 0, dodges = 0, fails = 0;
 function show(id) {
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
   const n = /^s[1-6]$/.test(id) ? +id[1] : 0;
+  document.querySelectorAll('.msg').forEach(m => m.textContent = '');
+  if (id === 's1') { dodges = 0; const e = document.getElementById('escape'); e.style.left = e.style.bottom = ''; }
   $('hud').hidden = !n;
   $('step').textContent = `Step ${n} of 6`;
   $('bar').value = n - 1;
@@ -310,7 +335,7 @@ $('pw').oninput = drawRules;
 $('setPw').onclick = () => {
   drawRules();
   if (!rules.every(r => r[1]($('pw').value))) return $('m5').textContent = 'Not good enough. Like our app.';
-  show('s6'); ask();
+  show('s6'); q = 0; ask();
 };
 
 // Screen 6: confusing questions, and the buttons swap sides
@@ -335,6 +360,26 @@ function answer(i) {
 }
 $('a').onclick = () => answer(0);
 $('b').onclick = () => answer(1);
+
+// Back: catch the onde-onde 3 times before you are allowed to leave
+let caught = 0;
+const places = [[20, 16], [166, 100], [150, 14], [30, 108]];
+$('back').onclick = () => {
+  caught = 0;
+  $('onde').style.left = '96px'; $('onde').style.top = '60px';
+  $('backGame').hidden = false;
+  $('count').textContent = '0 of 3';
+};
+$('onde').onclick = () => {
+  const [x, y] = places[caught++ % places.length];
+  $('onde').style.left = x + 'px'; $('onde').style.top = y + 'px';
+  $('count').textContent = `${caught} of 3`;
+  if (caught < 3) return;
+  $('backGame').hidden = true;
+  const now = +document.querySelector('section:not([hidden])').id[1];
+  show(now > 1 ? 's' + (now - 1) : 'start');
+};
+$('nevermind').onclick = () => $('backGame').hidden = true;
 
 $('again').onclick = () => location.reload();
 </script>
