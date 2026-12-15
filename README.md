@@ -20,3 +20,5 @@ Open `index.html` in a browser. There is nothing to install.
 10. CancelBot
 
 Then an ending screen reveals the tricks.
+
+Tap or click an empty spot on the background to pop a shape there.
