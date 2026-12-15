@@ -14,5 +14,9 @@ Open `index.html` in a browser. There is nothing to install.
 4. The cookie maze
 5. Password rules that keep growing
 6. "Cancel your cancellation?"
+7. The forced star rating
+8. The painful year picker
+9. The fake countdown offer
+10. CancelBot
 
 Then an ending screen reveals the tricks.

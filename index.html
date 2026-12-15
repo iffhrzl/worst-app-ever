@@ -73,6 +73,21 @@
   .card h3 { font-size: 1rem; margin-bottom: 8px; }
   .card p { margin-bottom: 6px; }
 
+  #stars { display: flex; justify-content: center; }
+  #stars button { background: none; border: 0; padding: 4px 6px; font-size: 2.6rem; line-height: 1; color: var(--line); }
+  #stars button.on { color: #f5a300; }
+  #chat { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-bottom: 14px; max-height: 260px; overflow-y: auto; text-align: left; font-size: .9rem; }
+  #chat p { margin: 0; flex: none; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: var(--soft); }
+  #chat p.mine { align-self: flex-end; background: var(--ink); color: #fff; }
+
+  /* Ending: 5 x 2 on wide screens, fewer columns when there is no room */
+  body.ending main { max-width: 1200px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 18px; }
+  .grid .card { margin: 0; }
+  #end .big { max-width: 388px; margin: 0 auto; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(5, 1fr); } .grid .card { font-size: .82rem; padding: 14px; } }
+
   #back { background: none; border: 0; padding: 6px 8px 6px 0; font-size: .85rem; font-weight: 600; color: var(--ink); }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 12px; padding: 8px 16px 14px; white-space: nowrap; color: #fff; font-size: clamp(10px, 2.7vw, 13px); }
   footer nav { display: flex; gap: clamp(7px, 2.2vw, 14px); margin-left: auto; }
@@ -105,7 +120,7 @@
 
   <div id="hud" hidden>
     <div><button id="back" type="button">&larr; Back</button><span id="step"></span></div>
-    <progress id="bar" max="6" value="0" aria-label="Progress"></progress>
+    <progress id="bar" max="10" value="0" aria-label="Progress"></progress>
   </div>
 
   <section id="s1" hidden>
@@ -167,9 +182,45 @@
     <p class="msg" id="m6" role="status"></p>
   </section>
 
+  <section id="s7" hidden>
+    <h2>Rate us before you go</h2>
+    <p>Be honest. We think you mean <strong>1 star</strong>.</p>
+    <div id="stars">
+      <button type="button" aria-label="1 star">★</button><button type="button" aria-label="2 stars">★</button><button type="button" aria-label="3 stars">★</button><button type="button" aria-label="4 stars">★</button><button type="button" aria-label="5 stars">★</button>
+    </div>
+    <p class="msg" id="m7" role="status"></p>
+    <button class="plain" id="rate">Submit rating</button>
+  </section>
+
+  <section id="s8" hidden>
+    <h2>Verify your account</h2>
+    <p>Which year did you subscribe? It was <strong>2019</strong>.</p>
+    <div class="volume" id="year">2000</div>
+    <div class="pair"><button class="plain" id="down">&minus; 3</button><button class="plain" id="up">+ 7</button></div>
+    <p class="msg" id="m8" role="status"></p>
+    <button class="plain" id="setYear">Verify</button>
+  </section>
+
+  <section id="s9" hidden>
+    <h2>One-time offer!</h2>
+    <p>0% off, only for you and everyone else.</p>
+    <div class="volume" id="clock" aria-hidden="true">10</div>
+    <button class="big" id="take">Yes, keep me subscribed</button>
+    <button class="tiny" id="decline">No thanks</button>
+    <p class="msg" id="m9" role="status"></p>
+  </section>
+
+  <section id="s10" hidden>
+    <h2>Chat with CancelBot</h2>
+    <div id="chat" aria-live="polite"></div>
+    <button class="plain" id="ask">I want to unsubscribe</button>
+    <button class="big" id="human" hidden>Speak to a human</button>
+  </section>
+
   <section id="end" hidden>
     <h1>You're unsubscribed.</h1>
     <p id="result"></p>
+    <div class="grid">
     <div class="card">
       <h3>1. The hidden, runaway button</h3>
       <p><strong>The trick:</strong> the company's choice is huge and yours is tiny, faint and hard to hit.</p>
@@ -199,6 +250,27 @@
       <h3>6. "Cancel your cancellation?"</h3>
       <p><strong>The trick:</strong> unclear button labels, with the safe answer changing sides, make you undo your own choice.</p>
       <p><strong>The fix:</strong> label buttons with the action ("Unsubscribe", "Stay") and keep them in place.</p>
+    </div>
+    <div class="card">
+      <h3>7. The forced rating</h3>
+      <p><strong>The trick:</strong> you must rate to continue, and the stars drift towards five.</p>
+      <p><strong>The fix:</strong> make ratings optional and keep exactly what people choose.</p>
+    </div>
+    <div class="card">
+      <h3>8. The painful picker</h3>
+      <p><strong>The trick:</strong> a simple value takes many awkward taps to enter.</p>
+      <p><strong>The fix:</strong> let people type it, and only ask for what you need.</p>
+    </div>
+    <div class="card">
+      <h3>9. Fake urgency and guilt</h3>
+      <p><strong>The trick:</strong> a countdown that resets, and a "no" written to shame you.</p>
+      <p><strong>The fix:</strong> only show real deadlines and use a neutral "No thanks".</p>
+    </div>
+    <div class="card">
+      <h3>10. The useless chatbot</h3>
+      <p><strong>The trick:</strong> a bot stands between you and the exit and pretends not to understand.</p>
+      <p><strong>The fix:</strong> offer a direct cancel button and an obvious route to a person.</p>
+    </div>
     </div>
     <button class="big" id="again">Suffer again</button>
   </section>
@@ -239,11 +311,18 @@ let startedAt = 0, dodges = 0, fails = 0;
 
 function show(id) {
   document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
-  const n = /^s[1-6]$/.test(id) ? +id[1] : 0;
+  const n = /^s\d+$/.test(id) ? +id.slice(1) : 0;
+  document.body.classList.toggle('ending', id === 'end');
+  clearInterval(ticking);
+  if (id === 's6') { q = 0; ask(); }
+  if (id === 's7') { bumps = 0; setStars(0); }
+  if (id === 's8') { year = 2000; $('year').textContent = year; }
+  if (id === 's9') startOffer();
+  if (id === 's10') startChat();
   document.querySelectorAll('.msg').forEach(m => m.textContent = '');
   if (id === 's1') { dodges = 0; const e = document.getElementById('escape'); e.style.left = e.style.bottom = ''; }
   $('hud').hidden = !n;
-  $('step').textContent = `Step ${n} of 6`;
+  $('step').textContent = `Step ${n} of 10`;
   $('bar').value = n - 1;
   scrollTo(0, 0);
 }
@@ -338,7 +417,7 @@ $('pw').oninput = drawRules;
 $('setPw').onclick = () => {
   drawRules();
   if (!rules.every(r => r[1]($('pw').value))) return $('m5').textContent = 'Not good enough. Like our app.';
-  show('s6'); q = 0; ask();
+  show('s6');
 };
 
 // Screen 6: confusing questions, and the buttons swap sides
@@ -357,9 +436,7 @@ function answer(i) {
   if (i !== questions[q][3]) return $('m6').textContent = 'Oops, you almost stayed! Try again.';
   $('m6').textContent = '';
   if (++q < questions.length) return ask();
-  const secs = Math.round((Date.now() - startedAt) / 1000);
-  $('result').textContent = `It took you ${secs} seconds to do what should take one tap. Here's what was working against you:`;
-  show('end');
+  show('s7');
 }
 $('a').onclick = () => answer(0);
 $('b').onclick = () => answer(1);
@@ -379,10 +456,83 @@ $('onde').onclick = () => {
   $('count').textContent = `${caught} of 3`;
   if (caught < 3) return;
   $('backGame').hidden = true;
-  const now = +document.querySelector('section:not([hidden])').id[1];
+  const now = +document.querySelector('section:not([hidden])').id.slice(1);
   show(now > 1 ? 's' + (now - 1) : 'start');
 };
 $('nevermind').onclick = () => $('backGame').hidden = true;
+
+// Screen 7: the stars jump to five, twice
+const stars = [...document.querySelectorAll('#stars button')];
+let rating = 0, bumps = 0;
+function setStars(n) {
+  rating = n;
+  stars.forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', i + 1 === n); });
+}
+stars.forEach((b, i) => b.onclick = () => {
+  setStars(i + 1);
+  if (i < 4 && bumps < 2) {
+    bumps++;
+    setTimeout(() => { setStars(5); $('m7').textContent = ['Aww, 5 stars! You shouldn\'t have.', 'Your finger slipped. We fixed it.'][bumps - 1]; }, 600);
+  }
+});
+$('rate').onclick = () => {
+  if (rating !== 1) return $('m7').textContent = 'Honesty, please: 1 star.';
+  show('s8');
+};
+
+// Screen 8: only +7 and -3
+let year = 2000;
+const step = by => { year += by; $('year').textContent = year; $('m8').textContent = year > 2019 ? 'Too far. Time travel is a premium feature.' : ''; };
+$('up').onclick = () => step(7);
+$('down').onclick = () => step(-3);
+$('setYear').onclick = () => {
+  if (year !== 2019) return $('m8').textContent = `${year}? We said 2019.`;
+  show('s9');
+};
+
+// Screen 9: the countdown never really ends, and saying no takes three goes
+let ticking, left = 10, noes = 0;
+function startOffer() {
+  left = 10; noes = 0;
+  $('clock').textContent = left;
+  $('decline').textContent = 'No thanks';
+  ticking = setInterval(() => {
+    if (--left < 0) { left = 10; $('m9').textContent = 'Offer extended! Just for you. Again.'; }
+    $('clock').textContent = left;
+  }, 1000);
+}
+$('take').onclick = () => $('m9').textContent = 'Great choice! Just kidding, you said unsubscribe.';
+$('decline').onclick = () => {
+  if (++noes < 3) return $('decline').textContent = ['No, I hate saving money', 'No, I enjoy being poor'][noes - 1];
+  show('s10');
+};
+
+// Screen 10: the bot misunderstands until a human option appears
+const replies = ['Great! I have subscribed you to 3 more newsletters.', 'Sorry, did you mean "I love this app"?', 'I am but a humble bot. Fine, here is a human.'];
+let asked = 0;
+function say(text, mine) {
+  const bubble = document.createElement('p');
+  bubble.textContent = text;
+  if (mine) bubble.className = 'mine';
+  $('chat').append(bubble);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+function startChat() {
+  asked = 0;
+  $('chat').replaceChildren();
+  say('Hi! How can I keep you today?');
+  $('ask').hidden = false; $('human').hidden = true;
+}
+$('ask').onclick = () => {
+  say('I want to unsubscribe', true);
+  say(replies[asked++]);
+  if (asked === replies.length) { $('ask').hidden = true; $('human').hidden = false; }
+};
+$('human').onclick = () => {
+  const secs = Math.round((Date.now() - startedAt) / 1000);
+  $('result').textContent = `It took you ${secs} seconds to do what should take one tap. Here's what was working against you:`;
+  show('end');
+};
 
 $('again').onclick = () => location.reload();
 </script>
