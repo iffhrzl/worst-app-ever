@@ -98,32 +98,10 @@
   .popup > div { position: relative; background: #fff; border-radius: 16px; padding: 32px 22px 22px; max-width: 320px; text-align: center; animation: enter .25s ease-out; }
   #hud + section, #hud ~ section { clip-path: inset(0 -60px -60px -60px); }
   .popup .x { position: absolute; top: 4px; right: 6px; background: none; border: 0; font-size: .7rem; color: #c4bec7; padding: 10px; }
-  /* Background play layer: tap an empty spot and a shape pops up there */
-  main, footer { position: relative; z-index: 1; }
-  #start, #end, footer { text-shadow: 0 1px 3px rgba(29,20,32,.55); }
-  .toast, .card { text-shadow: none; }
-  #play { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
-  .blob { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); animation: drift var(--t) ease-in-out infinite alternate; }
-  .blob svg { display: block; width: 100%; height: 100%; transform: rotate(var(--r)); animation: pop .55s cubic-bezier(.3,1.7,.5,1) var(--d, 0s) both, wobble 5s ease-in-out calc(var(--d, 0s) + .55s) infinite alternate; }
-  .blob.out svg { animation: out .25s ease-in forwards; }
-  @keyframes pop { from { transform: rotate(var(--r)) scale(0); } to { transform: rotate(var(--r)) scale(1); } }
-  @keyframes wobble { from { transform: rotate(var(--r)) scale(1); } to { transform: rotate(calc(var(--r) + 18deg)) scale(1.07); } }
-  @keyframes drift { to { transform: translate(var(--dx), var(--dy)); } }
-  @keyframes out { to { transform: rotate(var(--r)) scale(0); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <g id="flower"><g style="fill:var(--c)"><circle cx="50.0" cy="23.0" r="21"/><circle cx="75.7" cy="41.7" r="21"/><circle cx="65.9" cy="71.8" r="21"/><circle cx="34.1" cy="71.8" r="21"/><circle cx="24.3" cy="41.7" r="21"/><circle cx="50" cy="50" r="20"/></g><circle cx="50" cy="50" r="10" style="fill:var(--k,#1d1420)"/></g>
-  <path id="donut" fill-rule="evenodd" style="fill:var(--c)" d="M50 6a44 44 0 1 0 0 88a44 44 0 1 0 0-88zM50 34a16 16 0 1 1 0 32a16 16 0 1 1 0-32z"/>
-  <polygon id="star" points="50.0,10.0 58.8,28.8 78.3,21.7 71.2,41.2 90.0,50.0 71.2,58.8 78.3,78.3 58.8,71.2 50.0,90.0 41.2,71.2 21.7,78.3 28.8,58.8 10.0,50.0 28.8,41.2 21.7,21.7 41.2,28.8" style="fill:var(--c);stroke:var(--c);stroke-width:10;stroke-linejoin:round"/>
-  <g id="smile"><circle cx="50" cy="50" r="44" style="fill:var(--c)"/><g style="fill:var(--k,#1d1420)"><ellipse cx="35" cy="42" rx="6" ry="8"/><ellipse cx="65" cy="42" rx="6" ry="8"/></g><path d="M31 63Q50 80 69 63" fill="none" stroke-width="6" stroke-linecap="round" style="stroke:var(--k,#1d1420)"/></g>
-  <g id="pill"><rect x="6" y="27" width="88" height="46" rx="23" style="fill:var(--c)"/><rect x="18" y="36" width="34" height="8" rx="4" fill="#fff" opacity=".5"/></g>
-  <g id="cloud" style="fill:var(--c)"><circle cx="30" cy="62" r="22"/><circle cx="52" cy="46" r="26"/><circle cx="72" cy="62" r="22"/><circle cx="50" cy="68" r="22"/></g>
-  <path id="heart" style="fill:var(--c)" d="M50 90C8 60 4 28 27 19C40 14 48 23 50 31C52 23 60 14 73 19C96 28 92 60 50 90Z"/>
-</defs></svg>
-<div id="play" aria-hidden="true"></div>
 <main>
   <section id="start">
     <h1>Worst<br>App<br>Ever</h1>
@@ -137,7 +115,7 @@
       <div class="toast quiet"><i>🍡</i><span><b>Your onde-onde is nearby</b>The rider is also sad you're leaving.</span><small>9m</small></div>
       <div class="toast quiet"><i>🔋</i><span><b>Battery at 1%</b>Good luck.</span><small>1h</small></div>
     </div>
-    <p class="hint">*It is not easy.<br>(Try tapping the background.)</p>
+    <p class="hint">*It is not easy.</p>
   </section>
 
   <div id="hud" hidden>
@@ -555,45 +533,6 @@ $('human').onclick = () => {
   $('result').textContent = `It took you ${secs} seconds to do what should take one tap. Here's what was working against you:`;
   show('end');
 };
-
-// Background: tap any empty spot to pop a shape there
-const play = $('play');
-const palette = ['#ffd23f', '#1d1420', '#2ec4b6', '#ff8a3d', '#3a5bff', '#b6f23a'];
-const kinds = ['flower', 'donut', 'star', 'smile', 'pill', 'cloud', 'heart'];
-const rand = (a, b) => a + Math.random() * (b - a);
-let lastKind = -1;
-function addBlob(x, y, size, delay = 0) {
-  let k;
-  do k = Math.floor(Math.random() * kinds.length); while (k === lastKind);
-  lastKind = k;
-  const el = document.createElement('div');
-  el.className = 'blob';
-  const c = palette[Math.floor(Math.random() * palette.length)];
-  el.style.cssText = `left:${x};top:${y};--s:${size}px;--c:${c};--k:${c === '#1d1420' ? '#fff' : '#1d1420'};--r:${rand(-25, 25).toFixed(0)}deg;--dx:${rand(-14, 14).toFixed(0)}px;--dy:${rand(-14, 14).toFixed(0)}px;--t:${rand(4, 7).toFixed(1)}s;--d:${delay}s`;
-  el.innerHTML = `<svg viewBox="0 0 100 100"><use href="#${kinds[k]}"/></svg>`;
-  play.append(el);
-  return el;
-}
-const wide = innerWidth > 700;
-[['5%', '14%'], ['95%', '9%'], ['96%', '46%'], ['4%', '58%'], ['10%', '88%'], ['90%', '86%'], ['26%', '30%'], ['76%', '66%']]
-  .forEach(([x, y], i) => { if (wide || i < 6) addBlob(x, y, wide ? rand(70, 120) : rand(50, 80), (i * 0.09).toFixed(2)); });
-const popped = [];
-const isBackground = el => el instanceof Element &&
-  !el.closest('button, a, input, label, .card, .toast, .popup, #hud, footer, section:not(#start):not(#end)');
-let down = null;
-addEventListener('pointerdown', e => { down = isBackground(e.target) ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
-addEventListener('pointercancel', () => { down = null; });
-addEventListener('pointerup', e => {
-  const d = down; down = null;
-  // a drag or a scroll is not a tap
-  if (!d || e.button > 0 || Date.now() - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
-  popped.push(addBlob(e.clientX + 'px', e.clientY + 'px', rand(56, 110)));
-  if (popped.length > 18) {
-    const old = popped.shift();
-    old.classList.add('out');
-    setTimeout(() => old.remove(), 300);
-  }
-});
 
 $('again').onclick = () => location.reload();
 </script>
